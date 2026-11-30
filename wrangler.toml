@@ -1,11 +1,9 @@
-# Preview project only. Do not deploy this to production Pages.
-name = "ephylos-preview"
+# Configuración del proyecto Pages ephylos.
+name = "ephylos"
 pages_build_output_dir = "dist"
 compatibility_date = "2024-11-26"
-[[d1_databases]]
-binding = "DB"
-database_name = "ephylos-referencias"
-database_id = "fd8f10a9-8414-4498-84bc-ee91c93ec12a"
+
+# La base D1 se creará y vinculará después en la cuenta del proyecto ephylos.
 
 [vars]
 # Serie publicada en esta vista previa: las rutas con número mayor responden 404.
@@ -18,7 +16,6 @@ EMAIL_PERMITIDOS = "greyesg@gmail.com"
 EMAIL_FROM = ""
 EMAIL_FROM_NAME = "ePhylos"
 EMAIL_REPLY_TO = "anadiaaistudio@gmail.com"
-CF_ACCOUNT_ID = "2887369909f294828baeba8824a04fc5"
 # Secretos (no van aquí; se cargan con `wrangler pages secret put`):
 #   SESSION_SECRET (firma de la cookie de sesión), y según proveedor:
 #   CF_EMAIL_API_TOKEN | BREVO_API_KEY | RESEND_API_KEY
