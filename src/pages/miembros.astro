@@ -1,0 +1,460 @@
+---
+import "@fontsource/fraunces/latin-600.css";
+import "@fontsource/fraunces/latin-700.css";
+import "@fontsource/fraunces/latin-600-italic.css";
+import Base from "../layouts/Base.astro";
+import Isologo from "../components/Isologo.astro";
+
+const descripcion = "Área de miembros de ePhylos. Acceso para suscriptores.";
+---
+<Base title="Miembros" description={descripcion} path="/miembros">
+  <main id="contenido" class="sub-page">
+    <section class="sub-hero miembros-hero" aria-labelledby="miembros-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-brand">
+          <Isologo />
+          <p class="kicker hero-kicker">Área de miembros</p>
+        </div>
+        <h1 id="miembros-title">Miembros</h1>
+        <p class="hero-lede">
+          Un espacio reservado para quien ya está suscrito a ePhylos.
+          Entre con su número de identificación o su correo y su contraseña.
+        </p>
+      </div>
+    </section>
+
+    <section class="wrap sub-section form-section" aria-label="Acceso de miembros">
+      <form class="ref-form miembros-form vista" id="vista-entrar" novalidate autocomplete="on">
+        <h2 class="vista-title">Entrar</h2>
+        <div class="field">
+          <label for="campo-usuario">Número de identificación o correo</label>
+          <input id="campo-usuario" name="usuario" type="text" required autocomplete="username" maxlength="160" placeholder="V-12345678 o su@correo.com" />
+        </div>
+        <div class="field">
+          <label for="campo-clave">Contraseña</label>
+          <div class="pass-row">
+            <input id="campo-clave" type="password" required autocomplete="current-password" minlength="8" maxlength="128" />
+            <button type="button" class="pass-toggle" data-toggle="campo-clave" aria-controls="campo-clave" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <p class="form-status" id="status-entrar" role="status" aria-live="polite"></p>
+        <button type="submit" class="submit-btn" id="btn-entrar">Entrar</button>
+        <p class="form-links">
+          <button type="button" class="link-btn" id="ir-recuperar">Olvidé mi contraseña</button>
+          <a href="/suscripcion/#suscribirme">¿Aún no es miembro? Suscríbase</a>
+        </p>
+      </form>
+
+      <form class="ref-form miembros-form vista" id="vista-cambiar" novalidate hidden>
+        <span class="badge-temp">Primer acceso</span>
+        <h2 class="vista-title">Cree su contraseña</h2>
+        <p class="vista-lede">Está usando una contraseña temporal. Antes de entrar, elija una contraseña nueva: mínimo 8 caracteres, con letras y números.</p>
+        <input type="text" name="username" autocomplete="username" hidden />
+        <div class="field">
+          <label for="campo-nueva">Nueva contraseña</label>
+          <div class="pass-row">
+            <input id="campo-nueva" type="password" required autocomplete="new-password" minlength="8" maxlength="128" />
+            <button type="button" class="pass-toggle" data-toggle="campo-nueva" aria-controls="campo-nueva" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="campo-repetir">Repetir contraseña</label>
+          <div class="pass-row">
+            <input id="campo-repetir" type="password" required autocomplete="new-password" minlength="8" maxlength="128" />
+            <button type="button" class="pass-toggle" data-toggle="campo-repetir" aria-controls="campo-repetir" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <p class="form-status" id="status-cambiar" role="status" aria-live="polite"></p>
+        <button type="submit" class="submit-btn" id="btn-cambiar">Guardar y entrar</button>
+        <p class="form-links"><button type="button" class="link-btn" data-salir>Salir</button></p>
+      </form>
+
+      <form class="ref-form miembros-form vista" id="vista-recuperar" novalidate hidden>
+        <h2 class="vista-title">Recuperar acceso</h2>
+        <p class="vista-lede">Indique su número de identificación o su correo. Si corresponde a una cuenta, le enviaremos una contraseña temporal.</p>
+        <div class="field">
+          <label for="campo-usuario-rec">Número de identificación o correo</label>
+          <input id="campo-usuario-rec" type="text" required autocomplete="username" maxlength="160" />
+        </div>
+        <p class="form-status" id="status-recuperar" role="status" aria-live="polite"></p>
+        <button type="submit" class="submit-btn" id="btn-recuperar">Enviar contraseña temporal</button>
+        <p class="form-links"><button type="button" class="link-btn" data-volver>Volver a Entrar</button></p>
+      </form>
+
+      <div class="ref-form miembros-form vista" id="vista-dentro" hidden>
+        <h2 class="vista-title">Ya inició sesión</h2>
+        <p class="vista-lede" id="dentro-nombre"></p>
+        <a class="submit-btn" href="/miembros/area/">Ir al área de miembros</a>
+        <p class="form-links"><button type="button" class="link-btn" data-salir>Salir</button></p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .sub-page { background: var(--paper); }
+  .sub-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--night);
+    color: #f4f2ea;
+    padding: 3.2rem 0 2.8rem;
+  }
+  .hero-glow {
+    position: absolute;
+    inset: auto -8rem -10rem 20%;
+    width: 28rem;
+    height: 28rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(198 244 50 / 22%) 0%, rgb(123 97 255 / 16%) 42%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    max-width: 40rem;
+    animation: rise 0.7s ease both;
+  }
+  .hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.15rem;
+  }
+  .hero-brand :global(.isologo) { width: 3.1rem; height: 3.1rem; }
+  .hero-kicker { color: var(--lime); margin: 0; }
+  .sub-hero h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-style: italic;
+    font-size: clamp(3.1rem, 8vw, 5.6rem);
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    margin: 0 0 1rem;
+  }
+  .hero-lede {
+    font-size: 1.18rem;
+    line-height: 1.55;
+    max-width: 34rem;
+    color: #d8d4c8;
+    margin: 0;
+  }
+  .sub-section {
+    padding: 2.4rem 0 3.2rem;
+    animation: rise 0.7s ease both;
+    animation-delay: 0.08s;
+  }
+  .miembros-form {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 1.15rem;
+    padding: 1.35rem 1.3rem 1.4rem;
+    display: grid;
+    gap: 0.95rem;
+    max-width: 36rem;
+    box-shadow: 0 1px 0 rgb(11 13 18 / 4%);
+  }
+  .field label {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 0.4rem;
+  }
+  .field input,
+  .field select {
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.75rem 1.05rem;
+  }
+  .field input { width: 100%; }
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .pass-toggle:focus-visible {
+    outline: 3px solid var(--purple);
+    outline-offset: 2px;
+    border-color: transparent;
+  }
+  .id-row, .pass-row {
+    display: flex;
+    gap: 0.55rem;
+    align-items: stretch;
+  }
+  .id-row select {
+    flex: none;
+    width: 8.6rem;
+    cursor: pointer;
+    appearance: auto;
+  }
+  .id-row input { flex: 1 1 auto; min-width: 0; }
+  .field-help {
+    margin: 0.45rem 0 0;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .pass-row input { flex: 1 1 auto; min-width: 0; }
+  .pass-toggle {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--night);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 1rem;
+    cursor: pointer;
+  }
+  .pass-toggle[aria-pressed="true"] {
+    background: var(--night);
+    color: var(--lime);
+    border-color: var(--night);
+  }
+  .submit-btn {
+    justify-self: start;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--night);
+    background: var(--lime);
+    border: 0;
+    border-radius: 999px;
+    padding: 0.85rem 1.35rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .submit-btn:hover,
+  .submit-btn:focus-visible {
+    background: #d6ff5a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgb(11 13 18 / 12%);
+  }
+  .form-status {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    min-height: 1.2em;
+  }
+  .form-status.is-ok { color: #1d6b2a; }
+  .form-status.is-err { color: #8a1f1f; }
+  .form-links {
+    margin: 0;
+    display: grid;
+    gap: 0.45rem;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+  }
+  .form-links a {
+    color: var(--ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .soon-link {
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  .soon-link em {
+    font-style: normal;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--night);
+    background: var(--lime);
+    border-radius: 999px;
+    padding: 0.12rem 0.45rem;
+    margin-left: 0.35rem;
+  }
+  @media (max-width: 520px) {
+    .id-row, .pass-row { flex-wrap: wrap; }
+    .id-row select, .pass-toggle { width: 100%; padding: 0.7rem 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-inner, .sub-section, .submit-btn {
+      animation: none !important;
+      transition: none !important;
+    }
+    .submit-btn:hover, .submit-btn:focus-visible { transform: none; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  .vista[hidden] { display: none !important; }
+  .vista-title {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.9rem;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .vista-lede { margin: 0; font-family: var(--sans); color: var(--muted); line-height: 1.5; }
+  .link-btn {
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+  .submit-btn:disabled { cursor: wait; opacity: 0.7; transform: none; box-shadow: none; }
+  a.submit-btn { text-decoration: none; text-align: center; }
+  .badge-temp {
+    justify-self: start;
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--night);
+    background: var(--lime);
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+  }
+</style>
+
+<script>
+  const vistas = ["entrar", "cambiar", "recuperar", "dentro"];
+  function mostrar(v) {
+    for (const id of vistas) {
+      const el = document.getElementById(`vista-${id}`);
+      if (el) el.hidden = id !== v;
+    }
+    const focus = { entrar: "campo-usuario", cambiar: "campo-nueva", recuperar: "campo-usuario-rec" }[v];
+    if (focus) setTimeout(() => document.getElementById(focus)?.focus(), 50);
+  }
+  function setStatus(id, msg, kind) {
+    const el = document.getElementById(`status-${id}`);
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle("is-ok", kind === "ok");
+    el.classList.toggle("is-err", kind === "err");
+  }
+  async function post(url, body) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(body || {}),
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok && data.ok, status: res.status, data };
+    } catch {
+      return { ok: false, status: 0, data: {} };
+    }
+  }
+
+  document.querySelectorAll("[data-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.getAttribute("data-toggle"));
+      if (!input) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-pressed", show ? "true" : "false");
+      btn.textContent = show ? "Ocultar" : "Mostrar";
+    });
+  });
+
+  document.getElementById("vista-entrar")?.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const usuario = document.getElementById("campo-usuario").value.trim();
+    const claveEl = document.getElementById("campo-clave");
+    if (usuario.length < 4) { setStatus("entrar", "Indique su número de identificación o su correo.", "err"); return; }
+    if (!claveEl.value) { setStatus("entrar", "Indique su contraseña.", "err"); claveEl.focus(); return; }
+    const btn = document.getElementById("btn-entrar");
+    btn.disabled = true;
+    setStatus("entrar", "Verificando…", "");
+    const r = await post("/api/miembros/entrar", { usuario, clave: claveEl.value });
+    btn.disabled = false;
+    claveEl.value = "";
+    if (r.ok) {
+      setStatus("entrar", "", "");
+      if (r.data.cambiar) mostrar("cambiar");
+      else location.href = "/miembros/area/";
+    } else {
+      setStatus("entrar", r.data.mensaje || "No pudimos verificar sus datos ahora. Inténtelo de nuevo.", "err");
+    }
+  });
+
+  document.getElementById("vista-cambiar")?.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const nueva = document.getElementById("campo-nueva").value;
+    const repetir = document.getElementById("campo-repetir").value;
+    if (nueva.length < 8 || !/[A-Za-z]/.test(nueva) || !/[0-9]/.test(nueva)) {
+      setStatus("cambiar", "Use al menos 8 caracteres, con letras y números.", "err"); return;
+    }
+    if (nueva !== repetir) { setStatus("cambiar", "Las dos contraseñas no coinciden.", "err"); return; }
+    const btn = document.getElementById("btn-cambiar");
+    btn.disabled = true;
+    setStatus("cambiar", "Guardando…", "");
+    const r = await post("/api/miembros/cambiar-clave", { nueva, repetir });
+    btn.disabled = false;
+    if (r.ok) {
+      setStatus("cambiar", "Contraseña guardada. Entrando…", "ok");
+      location.href = "/miembros/area/";
+    } else if (r.status === 401) {
+      setStatus("entrar", "Su sesión venció. Entre otra vez con su contraseña temporal.", "err");
+      mostrar("entrar");
+    } else {
+      setStatus("cambiar", r.data.mensaje || "No pudimos guardar la contraseña ahora.", "err");
+    }
+  });
+
+  document.getElementById("vista-recuperar")?.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const usuario = document.getElementById("campo-usuario-rec").value.trim();
+    if (usuario.length < 4) { setStatus("recuperar", "Indique su número de identificación o su correo.", "err"); return; }
+    const btn = document.getElementById("btn-recuperar");
+    btn.disabled = true;
+    const r = await post("/api/miembros/recuperar", { usuario });
+    btn.disabled = false;
+    if (r.ok && r.data.correo_activo) setStatus("recuperar", r.data.mensaje, "ok");
+    else if (r.ok) setStatus("recuperar", "La recuperación por correo estará disponible muy pronto. Mientras tanto, escríbanos a anadiaaistudio@gmail.com.", "ok");
+    else setStatus("recuperar", "No pudimos procesar la solicitud ahora.", "err");
+  });
+
+  document.getElementById("ir-recuperar")?.addEventListener("click", () => mostrar("recuperar"));
+  document.querySelectorAll("[data-volver]").forEach((b) => b.addEventListener("click", () => mostrar("entrar")));
+  document.querySelectorAll("[data-salir]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      await post("/api/miembros/salir");
+      mostrar("entrar");
+    })
+  );
+
+  (async () => {
+    try {
+      const res = await fetch("/api/miembros/sesion", { credentials: "same-origin", headers: { Accept: "application/json" } });
+      const d = await res.json();
+      if (d && d.sesion) {
+        if (d.cambiar) mostrar("cambiar");
+        else {
+          const n = document.getElementById("dentro-nombre");
+          if (n) n.textContent = `Bienvenido, ${d.nombre}.`;
+          mostrar("dentro");
+        }
+      } else if (new URLSearchParams(location.search).has("cambiar")) {
+        setStatus("entrar", "Entre con su contraseña temporal para crear su contraseña nueva.", "");
+      }
+    } catch { /* sin sesión */ }
+  })();
+</script>

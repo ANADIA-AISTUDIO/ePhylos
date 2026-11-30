@@ -1,0 +1,26 @@
+---
+import rawFile from "../data/nosotros.md?raw";
+import Base from "../layouts/Base.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+
+const blocks = rawFile
+  .trim()
+  .split(/\n(?=## )/)
+  .map((block) => {
+    const [heading, ...rest] = block.split("\n");
+    return { heading: heading.replace(/^## /, "").trim(), body: rest.join(" ").trim() };
+  });
+---
+<Base title="Nosotros" description="Qué es ePhylos y quién está detrás de la revista." path="/nosotros">
+  <main id="contenido">
+    <article class="prose page-copy wrap">
+      {blocks.map((block) => (
+        <section>
+          <h2>{block.heading}</h2>
+          {block.body && <p>{block.body}</p>}
+          {block.heading === "Síganos" && <SocialLinks />}
+        </section>
+      ))}
+    </article>
+  </main>
+</Base>

@@ -1,0 +1,8 @@
+node_modules
+dist
+.astro
+src/content/articulos
+src/generated
+public/img
+public/busqueda.json
+public/pdf

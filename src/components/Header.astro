@@ -1,0 +1,161 @@
+---
+import Isologo from "./Isologo.astro";
+import Slogan from "./Slogan.astro";
+import SocialLinks from "./SocialLinks.astro";
+import { siteMeta } from "../data/site";
+
+interface Props { path: string }
+const { path } = Astro.props;
+const item = (href: string, label: string) => ({ href, label, current: path === href });
+const links = [item("/", "Inicio"), item("/nosotros", "Nosotros"), item("/contacto", "Contacto")];
+---
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <div class="header-main">
+    <a class="brand" href="/" aria-label="ePhylos, inicio">
+      <span class="brand-row">
+        <Isologo />
+        <span class="wordmark"><span class="e">e</span><span class="rest">phylos</span></span>
+      </span>
+      <Slogan />
+    </a>
+    <div class="header-tools">
+      <nav class="nav" aria-label="Principal">
+        {links.slice(0, 2).map((link) => (
+          <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>
+        ))}
+        <a
+          class="nav-subscribe"
+          href="/suscripcion"
+          aria-current={path === "/suscripcion" || path === "/suscripcion/" ? "page" : undefined}
+        >Suscripción</a>
+        <a
+          href="/miembros"
+          aria-current={path === "/miembros" || path === "/miembros/" ? "page" : undefined}
+        >Miembros</a>
+        {links.slice(2).map((link) => (
+          <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>
+        ))}
+      </nav>
+      <button
+        type="button"
+        class="search-open"
+        aria-label="Buscar"
+        aria-expanded="false"
+        aria-controls="busqueda"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.25" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M16 16.5 20.5 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </button>
+      <SocialLinks />
+    </div>
+  </div>
+  <div id="busqueda" class="search-panel" hidden>
+    <div class="wrap search-inner">
+      <label class="sr" for="busqueda-q">Buscar artículos</label>
+      <input id="busqueda-q" type="search" placeholder="Título, autor o tema" autocomplete="off" enterkeyhint="search" />
+      <p class="search-hint" id="busqueda-estado">Escriba para buscar entre las confrontaciones.</p>
+      <ul class="search-results" id="busqueda-resultados"></ul>
+    </div>
+  </div>
+  <div class="lime-rule"></div>
+  <div class="header-sub">
+    <p class="by-anadia">By <a href="https://anadia.co" target="_blank" rel="noopener">Anadia AI Studio</a></p>
+    <p class="revista">{siteMeta.edicion}</p>
+  </div>
+</header>
+<script>
+  const button = document.querySelector<HTMLButtonElement>(".search-open");
+  const panel = document.querySelector<HTMLElement>("#busqueda");
+  const input = document.querySelector<HTMLInputElement>("#busqueda-q");
+  const list = document.querySelector<HTMLUListElement>("#busqueda-resultados");
+  const status = document.querySelector<HTMLElement>("#busqueda-estado");
+  if (!button || !panel || !input || !list || !status) throw new Error("Falta el buscador");
+
+  type Item = {
+    titulo: string;
+    autores: [string, string];
+    resumen: string;
+    slug: string;
+    publicado: boolean;
+    anuncio: string;
+  };
+
+  let index: Item[] | null = null;
+
+  const fold = (value: string) =>
+    value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+  function closeSearch() {
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    button.focus();
+  }
+
+  async function openSearch() {
+    panel.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    if (!index) {
+      const response = await fetch("/busqueda.json");
+      index = await response.json();
+    }
+    input.focus();
+    render(input.value);
+  }
+
+  function render(query: string) {
+    list.replaceChildren();
+    const needle = fold(query.trim());
+    if (!needle) {
+      status.textContent = "Escriba para buscar entre las confrontaciones.";
+      return;
+    }
+    const found = (index ?? []).filter((item) => {
+      const haystack = fold(`${item.titulo} ${item.autores.join(" ")} ${item.resumen}`);
+      return haystack.includes(needle);
+    }).slice(0, 12);
+    status.textContent = found.length === 1 ? "1 resultado." : `${found.length} resultados.`;
+    for (const item of found) {
+      const li = document.createElement("li");
+      const title = document.createElement(item.publicado ? "a" : "p");
+      title.className = "search-title";
+      title.textContent = item.titulo;
+      if (item.publicado && title instanceof HTMLAnchorElement) {
+        title.href = `/articulos/${item.slug}`;
+      }
+      const by = document.createElement("p");
+      by.className = "search-by";
+      by.textContent = `${item.autores[0]} frente a ${item.autores[1]}`;
+      li.append(title, by);
+      if (!item.publicado) {
+        const badge = document.createElement("p");
+        badge.className = "search-soon";
+        badge.textContent = item.anuncio;
+        li.append(badge);
+      }
+      list.append(li);
+    }
+  }
+
+  button.addEventListener("click", () => {
+    if (panel.hidden) void openSearch();
+    else closeSearch();
+  });
+  input.addEventListener("input", () => render(input.value));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) {
+      event.preventDefault();
+      closeSearch();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (panel.hidden) return;
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    if (panel.contains(target) || button.contains(target)) return;
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+  });
+</script>

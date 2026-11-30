@@ -1,0 +1,847 @@
+---
+import "@fontsource/fraunces/latin-600.css";
+import "@fontsource/fraunces/latin-700.css";
+import "@fontsource/fraunces/latin-600-italic.css";
+import contacto from "../data/contacto.json";
+import Base from "../layouts/Base.astro";
+import Isologo from "../components/Isologo.astro";
+import SuscripcionForm from "../components/SuscripcionForm.jsx";
+
+const descripcion =
+  "Suscripción a ePhylos: 7 dólares mensuales a tasa BCV, con planes trimestral y semestral. Pague por Pago Móvil y complete su suscripción.";
+
+const planes = [
+  {
+    id: "mensual",
+    nombre: "Mensual",
+    usd: 7,
+    meses: 1,
+    detalle: "7 USD cada mes, a tasa BCV.",
+    ahorro: null,
+  },
+  {
+    id: "trimestral",
+    nombre: "Trimestral",
+    usd: 17,
+    meses: 3,
+    detalle: "Tres meses por 17 USD, a tasa BCV.",
+    ahorro: "Ahorra 4 USD frente a tres meses del plan mensual.",
+  },
+  {
+    id: "semestral",
+    nombre: "Semestral",
+    usd: 34,
+    meses: 6,
+    detalle: "Seis meses por 34 USD, a tasa BCV.",
+    ahorro: "Ahorra 8 USD frente a seis meses del plan mensual (19 %).",
+    recomendado: true,
+  },
+];
+---
+<Base title="Suscripción" description={descripcion} path="/suscripcion">
+  <main id="contenido" class="sub-page">
+    <section class="sub-hero" aria-labelledby="sub-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-brand">
+          <Isologo />
+          <p class="kicker hero-kicker">Oferta de lanzamiento</p>
+        </div>
+        <h1 id="sub-title">Suscripción</h1>
+        <p class="hero-lede">
+          Acceda a las confrontaciones de ePhylos en cuanto abre cada mes.
+          La suscripción cuesta <strong>7 dólares mensuales a tasa BCV</strong>.
+          Los planes más largos reducen lo que paga por mes.
+        </p>
+        <p class="offer" aria-label="7 dólares mensuales a tasa BCV">
+          <span class="offer-num">7</span>
+          <span class="offer-meta">
+            <span class="offer-usd">USD</span>
+            <span class="offer-period">/mes</span>
+            <span class="offer-bcv">a tasa BCV</span>
+          </span>
+        </p>
+        <div class="rate-box" id="tasa-box" data-estado="cargando" aria-live="polite">
+          <p class="rate-line" id="tasa-linea">Consultando la tasa BCV del día…</p>
+          <p class="rate-fecha" id="tasa-fecha" hidden></p>
+          <p class="rate-eq" id="tasa-eq" hidden></p>
+          <p class="rate-src" id="tasa-fuente" hidden></p>
+        </div>
+        <p class="hero-cta"><button type="button" class="submit-btn cta-btn" data-suscribirme aria-controls="form-wrap" aria-expanded="false">Suscribirme</button></p>
+      </div>
+    </section>
+
+    <section class="wrap sub-section plans-section" aria-labelledby="planes-title">
+      <p class="step-kicker"><span>1</span> Elige plan</p>
+      <h2 id="planes-title">Elija por cuánto tiempo</h2>
+      <p class="section-lede">Tres maneras de pagar, siempre a la tasa BCV del día del pago. El semestral es el más conveniente.</p>
+      <div class="plans" role="radiogroup" aria-label="Planes de suscripción" id="planes">
+        {planes.map((plan) => (
+          <button
+            type="button"
+            class:list={["plan-card", plan.recomendado && "is-best"]}
+            role="radio"
+            aria-checked={plan.id === "mensual" ? "true" : "false"}
+            data-plan={plan.id}
+            data-usd={plan.usd}
+            data-meses={plan.meses}
+            id={`plan-${plan.id}`}
+          >
+            {plan.recomendado && <span class="plan-badge">Más conveniente</span>}
+            <span class="plan-name">{plan.nombre}</span>
+            <span class="plan-price">
+              <span class="plan-usd">{plan.usd}</span>
+              <span class="plan-usd-label">USD</span>
+            </span>
+            <span class="plan-term">{plan.meses === 1 ? "por un mes" : `por ${plan.meses} meses`}</span>
+            <span class="plan-bs" data-bs-for={plan.id}>Se calcula a tasa BCV</span>
+            <span class="plan-detail">{plan.detalle}</span>
+            {plan.ahorro && <span class="plan-save">{plan.ahorro}</span>}
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="wrap sub-section pay-section" aria-labelledby="pago-title">
+      <p class="step-kicker"><span>2</span> Paga</p>
+      <h2 id="pago-title">Pago Móvil</h2>
+      <p class="section-lede">
+        Transfiera el monto de su plan a la cuenta que aparece abajo.
+        El importe en bolívares se calcula con la tasa BCV del día.
+      </p>
+      <div class="pay-grid">
+        <div class="pay-amount" id="pago-monto">
+          <p class="pay-label">A pagar hoy</p>
+          <p class="pay-usd" id="pago-usd">7 USD · plan mensual</p>
+          <p class="pay-bs" id="pago-bs">el monto se calcula a la tasa BCV del día del pago</p>
+        </div>
+        <dl class="pay-data">
+          <div><dt>Banco</dt><dd>Mercantil <span class="ph">(0105)</span></dd></div>
+          <div><dt>Teléfono</dt><dd><span class="copy-val">0422-3333996</span> <button type="button" class="copy-btn" data-copy="04223333996">Copiar</button></dd></div>
+          <div><dt>RIF</dt><dd><span class="copy-val">J-50833475-2</span> <button type="button" class="copy-btn" data-copy="J508334752">Copiar</button></dd></div>
+          <div><dt>Titular</dt><dd>Anadia Consultores C.A.</dd></div>
+          <div><dt>Concepto</dt><dd>Suscripción ePhylos</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap sub-section form-section" id="suscribirme" aria-labelledby="ref-title">
+      <p class="step-kicker"><span>3</span> Suscríbete</p>
+      <h2 id="ref-title">Complete su suscripción</h2>
+      <p class="section-lede">
+        Cuando haya hecho el Pago Móvil, pulse «Suscribirme» y complete sus datos con el número de referencia.
+        Le enviaremos una contraseña temporal para entrar en Miembros.
+      </p>
+      <div class="cta-box" id="cta-box">
+        <button type="button" class="submit-btn cta-btn" data-suscribirme aria-controls="form-wrap" aria-expanded="false">Suscribirme</button>
+        <p class="form-help">Puede recorrer el sitio con libertad; los datos solo se piden cuando decide suscribirse.</p>
+      </div>
+      <div class="ref-form form-wrap" id="form-wrap" hidden>
+        <SuscripcionForm client:visible correoAviso="anadiaaistudio@gmail.com" />
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .sub-page { background: var(--paper); }
+
+  .sub-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--night);
+    color: #f4f2ea;
+    padding: 3.2rem 0 3.4rem;
+  }
+  .hero-glow {
+    position: absolute;
+    inset: auto -8rem -10rem 20%;
+    width: 28rem;
+    height: 28rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(198 244 50 / 22%) 0%, rgb(123 97 255 / 16%) 42%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    max-width: 44rem;
+    animation: rise 0.7s ease both;
+  }
+  .hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.15rem;
+  }
+  .hero-brand :global(.isologo) {
+    width: 3.1rem;
+    height: 3.1rem;
+  }
+  .hero-kicker {
+    color: var(--lime);
+    margin: 0;
+  }
+  .sub-hero h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-style: italic;
+    font-size: clamp(3.1rem, 8vw, 5.6rem);
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    margin: 0 0 1rem;
+  }
+  .hero-lede {
+    font-size: 1.18rem;
+    line-height: 1.55;
+    max-width: 36rem;
+    color: #d8d4c8;
+    margin: 0 0 1.8rem;
+  }
+  .hero-lede strong { color: #fff; font-weight: 600; }
+
+  .offer {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.7rem;
+    margin: 0 0 1.6rem;
+    line-height: 1;
+  }
+  .offer-num {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(5.2rem, 14vw, 8.4rem);
+    letter-spacing: -0.05em;
+    color: var(--lime);
+    line-height: 0.85;
+  }
+  .offer-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 0.45rem;
+    font-family: var(--sans);
+  }
+  .offer-usd {
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #fff;
+  }
+  .offer-period {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: #d8d4c8;
+    margin-top: 0.1rem;
+  }
+  .offer-bcv {
+    margin-top: 0.28rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+
+  .rate-box {
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid rgb(198 244 50 / 28%);
+    border-radius: 1.1rem;
+    padding: 1rem 1.15rem 1.05rem;
+    max-width: 40rem;
+  }
+  .rate-box p { margin: 0; }
+  .rate-line, .rate-eq, .rate-fecha {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 1.02rem;
+    color: #fff;
+  }
+  .rate-fecha { margin-top: 0.3rem; color: #d8d4c8; font-weight: 400; }
+  .rate-eq { margin-top: 0.35rem; color: var(--lime); font-weight: 600; }
+  .rate-src {
+    margin-top: 0.4rem;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: #b7b3a8;
+  }
+  .rate-box[data-estado="error"] {
+    border-color: rgb(255 255 255 / 18%);
+  }
+  .rate-box[data-estado="error"] .rate-line { color: #d8d4c8; font-weight: 400; }
+
+  .sub-section {
+    padding: 2.6rem 0 0.4rem;
+    max-width: 64rem;
+    animation: rise 0.7s ease both;
+  }
+  .plans-section { animation-delay: 0.08s; }
+  .pay-section { animation-delay: 0.14s; }
+  .form-section { animation-delay: 0.2s; padding-bottom: 3.2rem; }
+
+  .step-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.7rem;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--purple);
+  }
+  .step-kicker span {
+    display: inline-grid;
+    place-items: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    border-radius: 999px;
+    background: var(--night);
+    color: var(--lime);
+    font-size: 0.82rem;
+    letter-spacing: 0;
+  }
+  .sub-section h2 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+    letter-spacing: -0.03em;
+    margin: 0 0 0.45rem;
+  }
+  .section-lede {
+    margin: 0 0 1.4rem;
+    max-width: 38rem;
+    color: var(--muted);
+  }
+
+  .plans {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .plan-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.28rem;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 1.15rem;
+    padding: 1.25rem 1.2rem 1.2rem;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    box-shadow: 0 1px 0 rgb(11 13 18 / 4%);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
+  }
+  .plan-card:hover,
+  .plan-card:focus-visible {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 32px rgb(11 13 18 / 10%);
+    border-color: var(--purple-soft);
+  }
+  .plan-card[aria-checked="true"] {
+    background: var(--night);
+    color: #f4f2ea;
+    border-color: var(--lime);
+    box-shadow: 0 16px 36px rgb(11 13 18 / 18%);
+  }
+  .plan-badge {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    background: var(--lime);
+    color: var(--night);
+    font-family: var(--sans);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    padding: 0.28rem 0.55rem;
+  }
+  .plan-name {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--purple);
+  }
+  .plan-card[aria-checked="true"] .plan-name { color: var(--lime); }
+  .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+  }
+  .plan-usd {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 2.7rem;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .plan-usd-label {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .plan-term, .plan-detail, .plan-bs, .plan-save {
+    font-family: var(--sans);
+    font-size: 0.92rem;
+  }
+  .plan-term { color: var(--muted); }
+  .plan-bs { font-weight: 500; margin: 0.15rem 0 0.2rem; }
+  .plan-detail { color: var(--muted); }
+  .plan-save { font-weight: 500; color: var(--ink); }
+  .plan-card[aria-checked="true"] .plan-term,
+  .plan-card[aria-checked="true"] .plan-detail { color: #b7b3a8; }
+  .plan-card[aria-checked="true"] .plan-bs,
+  .plan-card[aria-checked="true"] .plan-save { color: var(--lime); }
+
+  .pay-grid {
+    display: grid;
+    gap: 1rem;
+  }
+  .pay-amount, .pay-data {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 1.15rem;
+    padding: 1.2rem 1.25rem;
+  }
+  .pay-amount { background: var(--night); color: #f4f2ea; border-color: var(--night); }
+  .pay-label {
+    margin: 0 0 0.35rem;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+  .pay-usd {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .pay-bs {
+    margin: 0.45rem 0 0;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    color: #d8d4c8;
+  }
+  .pay-data {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+  }
+  .pay-data div { margin: 0; }
+  .pay-data dt {
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin: 0 0 0.15rem;
+  }
+  .pay-data dd {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+  }
+  .ph { color: var(--muted); font-size: 0.85rem; }
+
+  .ref-form {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 1.15rem;
+    padding: 1.35rem 1.3rem 1.4rem;
+    display: grid;
+    gap: 0.95rem;
+    max-width: 36rem;
+    box-shadow: 0 1px 0 rgb(11 13 18 / 4%);
+  }
+  .field label {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 0.4rem;
+  }
+  .field input {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.75rem 1.05rem;
+  }
+  .field input:focus-visible {
+    outline: 3px solid var(--purple);
+    outline-offset: 2px;
+    border-color: transparent;
+  }
+  .submit-btn {
+    justify-self: start;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--night);
+    background: var(--lime);
+    border: 0;
+    border-radius: 999px;
+    padding: 0.85rem 1.35rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .submit-btn:hover,
+  .submit-btn:focus-visible {
+    background: #d6ff5a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgb(11 13 18 / 12%);
+  }
+  .submit-btn:disabled {
+    cursor: wait;
+    opacity: 0.7;
+    transform: none;
+    box-shadow: none;
+  }
+  .form-help {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .form-help a {
+    color: var(--ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .form-status {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    min-height: 1.2em;
+  }
+  .form-status.is-ok { color: #1d6b2a; }
+  .form-status.is-err { color: #8a1f1f; }
+
+  @media (min-width: 780px) {
+    .plans { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+    .pay-grid { grid-template-columns: 1fr 1.15fr; align-items: stretch; }
+    .is-best { transform: translateY(-2px); }
+    .plan-card.is-best:hover { transform: translateY(-7px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-inner,
+    .sub-section,
+    .plan-card,
+    .submit-btn {
+      animation: none !important;
+      transition: none !important;
+    }
+    .plan-card:hover,
+    .plan-card:focus-visible,
+    .submit-btn:hover,
+    .submit-btn:focus-visible,
+    .plan-card.is-best,
+    .plan-card.is-best:hover {
+      transform: none;
+    }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+</style>
+
+<style>
+  .hero-cta { margin: 1.4rem 0 0; }
+  .cta-btn { font-size: 0.95rem; padding: 0.95rem 1.7rem; box-shadow: 0 10px 28px rgb(198 244 50 / 22%); }
+  .cta-box { display: grid; gap: 0.7rem; justify-items: start; }
+  .cta-box[hidden], .form-wrap[hidden] { display: none; }
+  .form-wrap { scroll-margin-top: 5.5rem; animation: rise 0.5s ease both; }
+  .copy-btn {
+    margin-left: 0.4rem;
+    font-family: var(--sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--night);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    cursor: pointer;
+    vertical-align: 0.1em;
+  }
+  .copy-btn:hover, .copy-btn:focus-visible { background: var(--lime); border-color: var(--lime); }
+</style>
+
+<style is:global>
+  .sf { display: grid; gap: 1rem; }
+  .sf-field > label {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 0.4rem;
+  }
+  .sf-field input[type="text"], .sf-field input[type="email"], .sf-field input[type="tel"], .sf-select, .sf-id-row select {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.75rem 1.05rem;
+  }
+  .sf-field input:focus-visible, .sf-select:focus-visible, .sf-id-row select:focus-visible, .PhoneInputCountrySelect:focus-visible + .PhoneInputCountryIcon {
+    outline: 3px solid var(--purple);
+    outline-offset: 2px;
+    border-color: transparent;
+  }
+  .sf-field input[aria-invalid="true"], .sf-phone:has(input[aria-invalid="true"]) input { border-color: #b23a3a; }
+  .sf-id-row { display: flex; gap: 0.55rem; }
+  .sf-id-row select { flex: none; width: 8.6rem; cursor: pointer; }
+  .sf-id-row input { flex: 1 1 auto; min-width: 0; }
+  .sf-select { cursor: pointer; }
+  .sf-phone {
+    --PhoneInputCountryFlag-height: 1.1em;
+    --PhoneInputCountrySelectArrow-color: var(--night);
+    --PhoneInput-color--focus: var(--purple);
+    gap: 0.55rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 0.4rem 0 1rem;
+  }
+  .sf-phone:focus-within { outline: 3px solid var(--purple); outline-offset: 2px; border-color: transparent; }
+  .sf-phone .PhoneInputInput {
+    border: 0 !important;
+    outline: none !important;
+    background: transparent !important;
+    padding: 0.75rem 0.6rem !important;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    min-width: 0;
+  }
+  .sf-help { margin: 0.4rem 0 0; font-family: var(--sans); font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+  .sf-err { margin: 0.35rem 0 0; font-family: var(--sans); font-size: 0.88rem; color: #8a1f1f; }
+  .sf-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    background: var(--night);
+    color: #f4f2ea;
+    border-radius: 0.9rem;
+    padding: 0.85rem 1.1rem;
+    font-family: var(--sans);
+  }
+  .sf-total span { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #bdb8aa; }
+  .sf-total strong { color: var(--lime); font-size: 1.15rem; }
+  .sf-status { margin: 0; font-family: var(--sans); font-size: 0.95rem; min-height: 1.2em; }
+  .sf-status.is-ok { color: #1d6b2a; }
+  .sf-status.is-err { color: #8a1f1f; }
+  .sf .submit-btn {
+    justify-self: start;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--night);
+    background: var(--lime);
+    border: 0;
+    border-radius: 999px;
+    padding: 0.9rem 1.5rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .sf .submit-btn:hover, .sf .submit-btn:focus-visible { background: #d6ff5a; transform: translateY(-2px); box-shadow: 0 8px 18px rgb(11 13 18 / 12%); }
+  .sf .submit-btn:disabled { cursor: wait; opacity: 0.7; transform: none; box-shadow: none; }
+  .sf-done { display: grid; gap: 0.6rem; font-family: var(--sans); font-size: 1rem; line-height: 1.55; }
+  .sf-done h3 { font-family: var(--display); font-style: italic; font-weight: 600; font-size: 2rem; margin: 0; letter-spacing: -0.02em; }
+  .sf-done p { margin: 0; }
+  .sf-done a { color: var(--ink); text-underline-offset: 0.18em; }
+  .sf-done-kicker { font-size: 0.72rem !important; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--purple); }
+  @media (max-width: 520px) {
+    .sf-id-row { flex-wrap: wrap; }
+    .sf-id-row select { width: 100%; }
+  }
+</style>
+
+<script>
+  const planesNombres = { mensual: "mensual", trimestral: "trimestral", semestral: "semestral" };
+  const planesUsd = { mensual: 7, trimestral: 17, semestral: 34 };
+  const fmtTasa = new Intl.NumberFormat("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const fmtBs = new Intl.NumberFormat("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const box = document.getElementById("tasa-box");
+  const linea = document.getElementById("tasa-linea");
+  const eq = document.getElementById("tasa-eq");
+  const fuente = document.getElementById("tasa-fuente");
+  const pagoUsd = document.getElementById("pago-usd");
+  const pagoBs = document.getElementById("pago-bs");
+  const campoPlan = document.getElementById("campo-plan");
+  const campoTasa = document.getElementById("campo-tasa");
+  const campoMonto = document.getElementById("campo-monto");
+  const cards = Array.from(document.querySelectorAll(".plan-card"));
+
+  let tasa = null;
+  let plan = "mensual";
+
+  const fallback =
+    "Tasa BCV no disponible en este momento; el monto se calcula a la tasa BCV del día del pago";
+
+  function montoDe(planId) {
+    if (!tasa) return null;
+    return Number((tasa * planesUsd[planId]).toFixed(2));
+  }
+
+  function pintarMontos() {
+    const estadoPlan = { plan, tasa, monto: montoDe(plan) };
+    window.__ephylosPlan = estadoPlan;
+    window.dispatchEvent(new CustomEvent("ephylos:plan", { detail: estadoPlan }));
+    const usd = planesUsd[plan];
+    if (pagoUsd) pagoUsd.textContent = `${usd} USD · plan ${planesNombres[plan]}`;
+    const monto = montoDe(plan);
+    if (campoPlan) campoPlan.value = plan;
+    if (campoTasa) campoTasa.value = tasa != null ? String(tasa) : "";
+    if (campoMonto) campoMonto.value = monto != null ? String(monto) : "";
+    if (pagoBs) {
+      pagoBs.textContent =
+        monto != null ? `${fmtBs.format(monto)} Bs` : "el monto se calcula a la tasa BCV del día del pago";
+    }
+    document.querySelectorAll("[data-bs-for]").forEach((el) => {
+      const id = el.getAttribute("data-bs-for");
+      const m = montoDe(id);
+      el.textContent = m != null ? `${fmtBs.format(m)} Bs` : "Se calcula a tasa BCV";
+    });
+    if (tasa != null && eq) {
+      eq.hidden = false;
+      eq.textContent = `7 USD = ${fmtBs.format(montoDe("mensual"))} Bs`;
+    }
+  }
+
+  function elegir(id) {
+    plan = id;
+    cards.forEach((c) => c.setAttribute("aria-checked", c.dataset.plan === id ? "true" : "false"));
+    pintarMontos();
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener("click", () => elegir(card.dataset.plan));
+    card.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowRight" || ev.key === "ArrowDown") {
+        ev.preventDefault();
+        const i = cards.indexOf(card);
+        const next = cards[(i + 1) % cards.length];
+        next.focus();
+        elegir(next.dataset.plan);
+      } else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") {
+        ev.preventDefault();
+        const i = cards.indexOf(card);
+        const prev = cards[(i - 1 + cards.length) % cards.length];
+        prev.focus();
+        elegir(prev.dataset.plan);
+      }
+    });
+  });
+
+  async function cargarTasa() {
+    try {
+      const res = await fetch("/api/tasa-bcv", { headers: { Accept: "application/json" } });
+      const data = await res.json();
+      if (!res.ok || !data || !data.ok || !Number.isFinite(Number(data.tasa))) throw new Error("tasa");
+      tasa = Number(data.tasa);
+      const fecha = data.fecha_valor_texto || data.fecha_valor || "fecha valor no indicada";
+      if (linea) linea.textContent = `Tasa BCV del día: ${fmtTasa.format(tasa)} Bs/USD`;
+      const fechaEl = document.getElementById("tasa-fecha");
+      if (fechaEl) {
+        fechaEl.hidden = false;
+        fechaEl.textContent = `Fecha valor: ${fecha}`;
+      }
+      if (fuente) {
+        fuente.hidden = false;
+        fuente.textContent =
+          data.fuente === "bcv"
+            ? `Fuente: ${data.fuente_etiqueta || "Banco Central de Venezuela"}`
+            : `Fuente: ${data.fuente_etiqueta || "fuente alterna que replica la tasa oficial del BCV"}`;
+      }
+      if (box) box.dataset.estado = "ok";
+      pintarMontos();
+    } catch {
+      tasa = null;
+      if (linea) linea.textContent = fallback;
+      if (eq) eq.hidden = true;
+      const fechaEl = document.getElementById("tasa-fecha");
+      if (fechaEl) fechaEl.hidden = true;
+      if (fuente) fuente.hidden = true;
+      if (box) box.dataset.estado = "error";
+      pintarMontos();
+    }
+  }
+
+  window.addEventListener("ephylos:elegir-plan", (ev) => {
+    const id = ev.detail && ev.detail.plan;
+    if (id && planesUsd[id] && id !== plan) elegir(id);
+  });
+
+  const formWrap = document.getElementById("form-wrap");
+  const ctaBox = document.getElementById("cta-box");
+  function abrirSuscripcion() {
+    if (!formWrap) return;
+    formWrap.hidden = false;
+    if (ctaBox) ctaBox.hidden = true;
+    document.querySelectorAll("[data-suscribirme]").forEach((b) => b.setAttribute("aria-expanded", "true"));
+    const header = document.querySelector(".site-header");
+    const pos = header ? getComputedStyle(header).position : "";
+    const offset = header && (pos === "sticky" || pos === "fixed") ? header.getBoundingClientRect().height : 0;
+    const top = formWrap.getBoundingClientRect().top + window.scrollY - offset - 16;
+    window.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    setTimeout(() => document.getElementById("sf-identificacion")?.focus({ preventScroll: true }), 450);
+  }
+  document.querySelectorAll("[data-suscribirme]").forEach((b) => b.addEventListener("click", abrirSuscripcion));
+  if (location.hash === "#suscribirme" || new URLSearchParams(location.search).has("suscribirme")) abrirSuscripcion();
+
+  document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy || "");
+        btn.textContent = "Copiado";
+      } catch {
+        btn.textContent = "Cópielo a mano";
+      }
+      setTimeout(() => (btn.textContent = "Copiar"), 1800);
+    });
+  });
+
+  pintarMontos();
+  cargarTasa();
+</script>

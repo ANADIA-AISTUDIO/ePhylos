@@ -1,0 +1,70 @@
+---
+import catalog from "../generated/catalog.json";
+import Base from "../layouts/Base.astro";
+import Diptych from "../components/Diptych.astro";
+import ArticleCard from "../components/ArticleCard.astro";
+import { siteMeta } from "../data/site";
+const articles = catalog.articulos;
+// En la vista previa completa se destaca la edición en circulación (mes 0), como en producción.
+const featured = articles.find((article) => article.publicado && (!catalog.preview || article.mes === 0));
+const groups = catalog.editions.map((edition) => ({
+  edition,
+  articles: articles.filter((article) => article.mes === edition.mes),
+}));
+---
+<Base title={siteMeta.nombre} description={siteMeta.descripcion} image={featured?.imagen} path="/">
+  <main id="contenido">
+    <section class="hero">
+      <div class="wrap">
+        <p class="kicker">Confrontaciones</p>
+        {featured ? (
+          <>
+            <h1 data-hero="titulo">{featured.titulo}</h1>
+            <p class="lede" data-hero="resumen">{featured.resumen}</p>
+            <Diptych
+              image={featured.imagen}
+              alt={`Ilustración de ${featured.titulo}`}
+              left={featured.autores[0]}
+              right={featured.autores[1]}
+            />
+            <div class="actions">
+              <a class="button" data-hero="enlace" href={`/articulos/${featured.slug}`}>Leer el ensayo</a>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1>La próxima edición aún no abre.</h1>
+            <p class="lede">Los ensayos se publican el día 1 de su mes, hora de Caracas. Mientras tanto puede ver el anuncio de cada confrontación.</p>
+          </>
+        )}
+      </div>
+    </section>
+    <div class="wrap">
+      <nav class="month-nav" aria-label="Ediciones">
+        {catalog.editions.map((edition) => (
+          <a href={`#${edition.ancla}`}>{edition.nombre}</a>
+        ))}
+      </nav>
+      {groups.map((group) => (
+        <section class="edition" id={group.edition.ancla}>
+          <header>
+            <h2>{group.edition.nombre}</h2>
+            <span class="badge">{group.edition.abierto ? "En circulación" : catalog.preview ? `Vista previa · ${group.edition.nombre}` : group.edition.anuncio}</span>
+          </header>
+          <div class="grid">
+            {group.articles.map((article) => (
+              <ArticleCard
+                titulo={article.titulo}
+                autores={article.autores}
+                resumen={article.resumen}
+                imagen={article.imagen}
+                href={article.publicado ? `/articulos/${article.slug}` : undefined}
+                anuncio={article.publicado ? undefined : article.anuncio}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+</Base>

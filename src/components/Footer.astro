@@ -1,0 +1,27 @@
+---
+import AnadiaMark from "./AnadiaMark.astro";
+import Isologo from "./Isologo.astro";
+import Slogan from "./Slogan.astro";
+import SocialLinks from "./SocialLinks.astro";
+---
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <a class="footer-brand" href="/" aria-label="ePhylos, inicio">
+      <span class="brand-row">
+        <Isologo />
+        <span class="wordmark"><span class="e">e</span><span class="rest">phylos</span></span>
+      </span>
+      <Slogan />
+    </a>
+    <nav aria-label="Pie">
+      <a href="/nosotros">Nosotros</a>
+      <a href="/suscripcion">Suscripción</a>
+      <a href="/miembros">Miembros</a>
+      <a href="/contacto">Contacto</a>
+      <a href="/terminos-legales">Términos legales</a>
+    </nav>
+    <SocialLinks />
+    <p class="anadia-line">ePhylos es una marca de <AnadiaMark /></p>
+    <p class="fine">© 2026 ePhylos</p>
+  </div>
+</footer>

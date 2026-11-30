@@ -1,0 +1,33 @@
+---
+interface Props {
+  titulo: string;
+  autores: [string, string];
+  resumen: string;
+  imagen: string;
+  href?: string;
+  anuncio?: string;
+}
+const { titulo, autores, resumen, imagen, href, anuncio } = Astro.props;
+---
+{href ? (
+  <a class="card" href={href}>
+    <div class="thumb"><img src={imagen} alt="" /></div>
+    <h3>{titulo}</h3>
+    <p class="vs">{autores[0]} <em>frente a</em> {autores[1]}</p>
+    <p class="resumen">{resumen}</p>
+  </a>
+) : (
+  <article class="card locked">
+    <p class="sr">Artículo aún no publicado. {anuncio}</p>
+    <div class="thumb">
+      <img src={imagen} alt="" />
+      <span class="lock">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 10V7a4 4 0 0 1 8 0v3h1.2A1.8 1.8 0 0 1 19 11.8v8.4A1.8 1.8 0 0 1 17.2 22H6.8A1.8 1.8 0 0 1 5 20.2v-8.4A1.8 1.8 0 0 1 6.8 10H8zm2 0h4V7a2 2 0 0 0-4 0v3z"/></svg>
+        {anuncio}
+      </span>
+    </div>
+    <h3>{titulo}</h3>
+    <p class="vs">{autores[0]} <em>frente a</em> {autores[1]}</p>
+    <p class="resumen">{resumen}</p>
+  </article>
+)}

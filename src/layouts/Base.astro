@@ -1,0 +1,50 @@
+---
+import "@fontsource/outfit/300.css";
+import "@fontsource/outfit/500.css";
+import "@fontsource/outfit/600.css";
+import "@fontsource/newsreader/400.css";
+import "@fontsource/newsreader/400-italic.css";
+import "@fontsource/newsreader/600.css";
+import "@fontsource/fraunces/latin-600-italic.css";
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { siteMeta } from "../data/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  path?: string;
+}
+const { title, description = siteMeta.descripcion, image = "/favicon.svg", path = Astro.url.pathname } = Astro.props;
+const fullTitle = title === siteMeta.nombre ? title : `${title} · ePhylos`;
+const canonical = new URL(path, Astro.site);
+const ogImage = new URL(image, Astro.site);
+---
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es" />
+    <meta property="og:site_name" content="ePhylos" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+  </head>
+  <body>
+    <Header path={path} />
+    <slot />
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,12 @@
+---
+import { siteMeta } from "../data/site";
+
+const comma = siteMeta.slogan.indexOf(",");
+const lead = siteMeta.slogan.slice(0, comma + 1);
+const rest = siteMeta.slogan.slice(comma + 1).trim();
+---
+<p class="slogan">
+  <span class="slogan-rule" aria-hidden="true"></span>
+  <span class="slogan-text"><span>{lead}</span><span class="slogan-rest"> {rest}</span></span>
+  <span class="slogan-rule" aria-hidden="true"></span>
+</p>

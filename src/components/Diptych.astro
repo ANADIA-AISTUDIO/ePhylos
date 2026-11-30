@@ -1,0 +1,20 @@
+---
+interface Props {
+  image: string;
+  alt: string;
+  left: string;
+  right: string;
+}
+const { image, alt, left, right } = Astro.props;
+---
+<div class="diptych">
+  <figure class="half left">
+    <img src={image} alt="" />
+    <figcaption>{left}</figcaption>
+  </figure>
+  <div class="axis"><span>frente a</span></div>
+  <figure class="half right">
+    <img src={image} alt={alt} />
+    <figcaption>{right}</figcaption>
+  </figure>
+</div>

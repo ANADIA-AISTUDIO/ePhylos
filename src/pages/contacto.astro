@@ -1,0 +1,58 @@
+---
+import contacto from "../data/contacto.json";
+import Base from "../layouts/Base.astro";
+
+const descripcion = "Escriba a la redacción de ePhylos por correo o por WhatsApp.";
+---
+<Base title="Contacto" description={descripcion} path="/contacto">
+  <main id="contenido">
+    <article class="contact wrap">
+      <p class="kicker">Redacción</p>
+      <h1>Contacto</h1>
+      <p class="lede">Si desea escribir a la redacción, señalar un error o comentar un ensayo, puede hacerlo por correo o por WhatsApp.</p>
+      <ul class="contact-list">
+        <li>
+          <span>Correo</span>
+          <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a>
+        </li>
+        <li>
+          <span>WhatsApp</span>
+          <a href={contacto.whatsappUrl}>{contacto.whatsapp}</a>
+        </li>
+      </ul>
+    </article>
+  </main>
+</Base>
+<style>
+  .contact { padding: 2.4rem 0 3rem; max-width: 40rem; }
+  .contact h1 {
+    font-family: var(--serif);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    line-height: 1.05;
+    margin: 0 0 0.8rem;
+  }
+  .contact-list { list-style: none; padding: 0; margin: 1.6rem 0 0; display: grid; gap: 0.8rem; }
+  .contact-list li {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    padding: 1rem 1.1rem;
+  }
+  .contact-list span {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 0.25rem;
+  }
+  .contact-list a {
+    font-family: var(--sans);
+    font-size: 1.15rem;
+    color: var(--ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+</style>

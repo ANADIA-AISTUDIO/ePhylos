@@ -1,0 +1,66 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Diptych from "../../components/Diptych.astro";
+import PdfButton from "../../components/PdfButton.astro";
+import pdfMap from "../../generated/pdf-map.json";
+import catalog from "../../generated/catalog.json";
+
+export async function getStaticPaths() {
+  const articles = await getCollection("articulos");
+  return articles.map((article) => ({
+    params: { slug: article.id.replace(/\.md$/, "") },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const { titulo, autores, imagen, resumen, pie_imagen, firma } = article.data;
+const slug = article.id.replace(/\.md$/, "");
+const pdf = pdfMap[slug];
+const image = `/img/${imagen}`;
+const entrada = catalog.articulos.find((a) => a.slug === slug);
+const vistaPrevia = catalog.preview && entrada ? entrada : null;
+---
+<Base title={titulo} description={resumen} image={image} path={`/articulos/${article.id.replace(/\.md$/, "")}`}>
+  <main id="contenido">
+    <article>
+      <header class="wrap article-head">
+        {vistaPrevia && (
+          <p class="preview-note">
+            Vista previa · Edición {vistaPrevia.edicion} (Mes {vistaPrevia.mes}){vistaPrevia.abierto_real ? " · en circulación" : " · aún sin publicar"}
+          </p>
+        )}
+        <p class="kicker">{autores[0]} frente a {autores[1]}</p>
+        <h1>{titulo}</h1>
+        {firma && <p class="firma">{firma}</p>}
+        {pdf && <p class="pdf-row"><PdfButton href={pdf} /></p>}
+      </header>
+      <div class="wrap">
+        <Diptych image={image} alt={pie_imagen || titulo} left={autores[0]} right={autores[1]} />
+        {pie_imagen && <p class="caption">{pie_imagen}</p>}
+      </div>
+      <div class="prose">
+        <Content />
+        {pdf && <p class="pdf-row pdf-end"><PdfButton href={pdf} /></p>}
+      </div>
+    </article>
+  </main>
+</Base>
+<style>
+  .article-head { padding-top: 2rem; }
+  .preview-note {
+    display: inline-block;
+    margin: 0 0 0.9rem;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--night);
+    background: var(--lime);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+  }
+</style>
