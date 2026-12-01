@@ -6,7 +6,7 @@ export const amazonAffiliateTag = amazon.tag;
 
 /** Enlaces de redes. Sustituya "#" por la URL real cuando exista. */
 export const social = {
-  linkedin: "#",
+  linkedin: "https://www.linkedin.com/company/ephylos-magazine/",
   x: "#",
   instagram: "#",
 } as const;
