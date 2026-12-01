@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 
-const site = process.env.SITE || "https://ephylos.pages.dev";
+const site = process.env.SITE || "https://ephylos.com";
 
 export default defineConfig({
   site,
