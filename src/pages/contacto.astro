@@ -1,15 +1,16 @@
 ---
 import contacto from "../data/contacto.json";
+import ContactoForm from "../components/ContactoForm.jsx";
 import Base from "../layouts/Base.astro";
 
-const descripcion = "Escriba a la redacción de ePhylos por correo o por WhatsApp.";
+const descripcion = "Escriba a la redacción de ePhylos por el formulario, por correo o por WhatsApp.";
 ---
 <Base title="Contacto" description={descripcion} path="/contacto">
   <main id="contenido">
     <article class="contact wrap">
       <p class="kicker">Redacción</p>
       <h1>Contacto</h1>
-      <p class="lede">Si desea escribir a la redacción, señalar un error o comentar un ensayo, puede hacerlo por correo o por WhatsApp.</p>
+      <p class="lede">Si desea escribir a la redacción, señalar un error o comentar un ensayo, use el formulario. También puede hacerlo por correo o por WhatsApp.</p>
       <ul class="contact-list">
         <li>
           <span>Correo</span>
@@ -20,6 +21,13 @@ const descripcion = "Escriba a la redacción de ePhylos por correo o por WhatsAp
           <a href={contacto.whatsappUrl}>{contacto.whatsapp}</a>
         </li>
       </ul>
+      <section class="contact-form" aria-labelledby="contact-form-title">
+        <h2 id="contact-form-title">Mensaje</h2>
+        <ContactoForm client:load destino={contacto.correo} />
+        <noscript>
+          <p class="cf-noscript">Para usar el formulario active JavaScript, o escriba a <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a>.</p>
+        </noscript>
+      </section>
     </article>
   </main>
 </Base>
@@ -54,5 +62,122 @@ const descripcion = "Escriba a la redacción de ePhylos por correo o por WhatsAp
     color: var(--ink);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
+  }
+  .contact-form {
+    margin-top: 2.2rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--line);
+  }
+  .contact-form h2 {
+    font-family: var(--serif);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    font-size: 1.7rem;
+    line-height: 1.15;
+    margin: 0 0 1rem;
+  }
+</style>
+<style is:global>
+  .cf { position: relative; display: grid; gap: 1rem; }
+  .cf-honey {
+    position: absolute;
+    left: -10000px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cf-field > label {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 0.4rem;
+  }
+  .cf-opt {
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .cf-field input[type="text"],
+  .cf-field input[type="email"],
+  .cf-field textarea {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.75rem 1.05rem;
+  }
+  .cf-field textarea {
+    border-radius: 1.1rem;
+    min-height: 9rem;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .cf-field input:focus-visible,
+  .cf-field textarea:focus-visible {
+    outline: 3px solid var(--purple);
+    outline-offset: 2px;
+    border-color: transparent;
+  }
+  .cf-field input[aria-invalid="true"],
+  .cf-field textarea[aria-invalid="true"] { border-color: #b23a3a; }
+  .cf-err { margin: 0.35rem 0 0; font-family: var(--sans); font-size: 0.88rem; color: #8a1f1f; }
+  .cf-status { margin: 0; font-family: var(--sans); font-size: 0.95rem; min-height: 1.2em; }
+  .cf-status.is-ok { color: #1d6b2a; }
+  .cf-status.is-err { color: #8a1f1f; }
+  .cf-submit {
+    justify-self: start;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--night);
+    background: var(--lime);
+    border: 0;
+    border-radius: 999px;
+    padding: 0.9rem 1.5rem;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cf-submit:hover,
+  .cf-submit:focus-visible {
+    background: #d6ff5a;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgb(11 13 18 / 12%);
+  }
+  .cf-submit:disabled { cursor: wait; opacity: 0.7; transform: none; box-shadow: none; }
+  .cf-done { display: grid; gap: 0.6rem; font-family: var(--sans); font-size: 1rem; line-height: 1.55; }
+  .cf-done h3 {
+    font-family: var(--serif);
+    font-weight: 560;
+    font-size: 1.8rem;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  .cf-done p { margin: 0; }
+  .cf-done-kicker {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--purple);
+  }
+  .cf-noscript {
+    margin: 0.8rem 0 0;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cf-submit { transition: none; }
+    .cf-submit:hover, .cf-submit:focus-visible { transform: none; }
   }
 </style>
