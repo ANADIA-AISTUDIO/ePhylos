@@ -10,7 +10,7 @@ const pdfSource = path.join(root, "contenido", "pdf");
 const publicPdf = path.join(root, "public", "pdf");
 const generated = path.join(root, "src", "generated");
 
-/** Vista previa completa: PREVIEW_ALL=1 abre los 60 ensayos sin tocar el calendario de producción
+/** Vista previa completa: PREVIEW_ALL=1 abre los 78 ensayos sin tocar el calendario de producción
  *  (cada ensayo conserva su mes y su etiqueta de edición). Por defecto, la compuerta por mes manda. */
 const PREVIEW_ALL = ["1", "true", "si", "sí"].includes(String(process.env.PREVIEW_ALL || "").trim().toLowerCase());
 
@@ -189,6 +189,7 @@ await mkdir(generated, { recursive: true });
 const files = (await readdir(sourceDir)).filter((name) => name.endsWith(".md")).sort();
 const catalog = [];
 const imagenesFaltantes = [];
+const imagenesPublicas = new Set();
 for (const file of files) {
   const raw = await readFile(path.join(sourceDir, file), "utf8");
   const { data, body } = parseFrontmatter(raw);
@@ -227,6 +228,7 @@ for (const file of files) {
     ancla: meta.ancla,
   });
   if (publicado) {
+    imagenesPublicas.add(imagenArchivo);
     const front = [
       "---",
       `numero: ${data.numero}`,
@@ -259,7 +261,8 @@ const editions = [...new Set(catalog.map((item) => item.mes))]
 
 await writeFile(path.join(generated, "catalog.json"), JSON.stringify({ today, preview: PREVIEW_ALL, editions, articulos: catalog }, null, 2));
 await writeFile(path.join(generated, "pdf-map.json"), JSON.stringify(pdfMap, null, 2));
-const busqueda = catalog.map(({ titulo, autores, resumen, slug, publicado, anuncio }) => ({
+// El buscador público solo indexa lo ya abierto. Un mes futuro no aparece en listados.
+const busqueda = catalog.filter((item) => item.publicado).map(({ titulo, autores, resumen, slug, publicado, anuncio }) => ({
   titulo,
   autores,
   resumen,
@@ -271,6 +274,8 @@ await writeFile(path.join(root, "public", "busqueda.json"), JSON.stringify(busqu
 
 for (const image of await readdir(imageDir)) {
   if (!/\.(jpe?g|png|webp|svg)$/i.test(image)) continue;
+  // La ilustración de un mes cerrado no se publica: la URL directa responde 404.
+  if (!imagenesPublicas.has(image)) continue;
   await copyFile(path.join(imageDir, image), path.join(publicImg, image));
 }
 
