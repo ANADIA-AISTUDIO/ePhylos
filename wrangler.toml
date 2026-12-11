@@ -6,8 +6,9 @@ compatibility_date = "2024-11-26"
 # La base D1 se creará y vinculará después en la cuenta del proyecto ephylos.
 
 [vars]
-# Serie publicada en esta vista previa: las rutas con número mayor responden 404.
-MAX_ARTICULO = "42"
+# Tope de la serie completa (78). El calendario del build decide qué mes está en línea;
+# este tope solo responde 404 si una ruta lleva un número mayor que la serie.
+MAX_ARTICULO = "78"
 # Correo transaccional (contraseña temporal). off | cloudflare | brevo | resend
 EMAIL_PROVIDER = "off"
 # Salvaguarda: con "1" solo se envía a EMAIL_PERMITIDOS (pruebas). Poner "0" para abrir a suscriptores.

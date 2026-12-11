@@ -7,9 +7,12 @@ import { siteMeta } from "../data/site";
 const articles = catalog.articulos;
 // En la vista previa completa se destaca la edición en circulación (mes 0), como en producción.
 const featured = articles.find((article) => article.publicado && (!catalog.preview || article.mes === 0));
-const groups = catalog.editions.map((edition) => ({
+// Un mes futuro no se anuncia en portada ni en el archivo hasta el día en que abre.
+// PREVIEW_ALL sí lo muestra, para revisión, sin adelantar el calendario de producción.
+const editions = catalog.editions.filter((edition) => edition.abierto || catalog.preview);
+const groups = editions.map((edition) => ({
   edition,
-  articles: articles.filter((article) => article.mes === edition.mes),
+  articles: articles.filter((article) => article.mes === edition.mes && (article.publicado || catalog.preview)),
 }));
 ---
 <Base title={siteMeta.nombre} description={siteMeta.descripcion} image={featured?.imagen} path="/">
@@ -41,7 +44,7 @@ const groups = catalog.editions.map((edition) => ({
     </section>
     <div class="wrap">
       <nav class="month-nav" aria-label="Ediciones">
-        {catalog.editions.map((edition) => (
+        {editions.map((edition) => (
           <a href={`#${edition.ancla}`}>{edition.nombre}</a>
         ))}
       </nav>
