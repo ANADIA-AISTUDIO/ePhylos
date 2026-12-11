@@ -227,8 +227,11 @@ for (const file of files) {
     edicion: meta.nombre,
     ancla: meta.ancla,
   });
+  // La tarjeta bloqueada de la portada usa esta misma ilustración. Se publica
+  // aunque el mes siga cerrado, para que la portada no quede con imágenes rotas.
+  // La página de lectura, el PDF y el sitemap siguen saliendo solo si el mes ya abrió.
+  imagenesPublicas.add(imagenArchivo);
   if (publicado) {
-    imagenesPublicas.add(imagenArchivo);
     const front = [
       "---",
       `numero: ${data.numero}`,
@@ -274,7 +277,7 @@ await writeFile(path.join(root, "public", "busqueda.json"), JSON.stringify(busqu
 
 for (const image of await readdir(imageDir)) {
   if (!/\.(jpe?g|png|webp|svg)$/i.test(image)) continue;
-  // La ilustración de un mes cerrado no se publica: la URL directa responde 404.
+  // Portadas de tarjetas (abiertas o con candado). Un archivo que ninguna tarjeta usa no se copia.
   if (!imagenesPublicas.has(image)) continue;
   await copyFile(path.join(imageDir, image), path.join(publicImg, image));
 }
